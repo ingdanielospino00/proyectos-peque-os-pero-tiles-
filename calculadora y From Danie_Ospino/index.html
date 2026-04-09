@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora Interactiva</title>
+<script src="calcula.js"></script>
+<link rel="stylesheet" href="visual.css">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    margin-top: 50px;
+}
+
+.calculadora {
+    background: #e0e0e0;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+h2 {
+    margin-bottom: 10px;
+}
+
+#pantalla {
+    width: 100%;
+    height: 40px;
+    font-size: 20px;
+    text-align: right;
+    margin-bottom: 10px;
+    padding: 5px;
+}
+
+.botones {
+    display: grid;
+    grid-template-columns: repeat(4, 60px);
+    gap: 5px;
+}
+
+button {
+    height: 50px;
+    font-size: 18px;
+    cursor: pointer;
+    border: none;
+    background: white;
+    border-radius: 5px;
+}
+
+button:hover {
+    background: #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculadora">
+    <h2>Calculadora</h2>
+    <input type="text" id="pantalla" value="0" disabled>
+
+    <div class="botones" id="contenedor">
+        <button>7</button>
+        <button>8</button>
+        <button>9</button>
+        <button>/</button>
+
+        <button>4</button>
+        <button>5</button>
+        <button>6</button>
+        <button>*</button>
+
+        <button>1</button>
+        <button>2</button>
+        <button>3</button>
+        <button>-</button>
+
+        <button>0</button>
+        <button>C</button>
+        <button>=</button>
+        <button>+</button>
+    </div>
+</div>
+
+<script>
+const pantalla = document.getElementById("pantalla");
+const contenedor = document.getElementById("contenedor");
+
+let operacion = "";
+
+function calcularOperacion(exp) {
+    let numeros = exp.split(/[\+\-\*\/]/).map(Number);
+    let operadores = exp.match(/[\+\-\*\/]/g);
+
+    if (!operadores) return exp;
+
+    let resultado = numeros[0];
+
+    for (let i = 0; i < operadores.length; i++) {
+        let op = operadores[i];
+        let num = numeros[i + 1];
+
+        if (op === "+") resultado += num;
+        if (op === "-") resultado -= num;
+        if (op === "*") resultado *= num;
+        if (op === "/") {
+            if (num === 0) return "Error";
+            resultado /= num;
+        }
+    }
+
+    return resultado;
+}
+
+contenedor.addEventListener("click", (e) => {
+    if (e.target.tagName !== "BUTTON") return;
+
+    const valor = e.target.textContent;
+    const operadores = ["+", "-", "*", "/"];
+    const ultimo = operacion.slice(-1);
+
+
+    if (valor === "C") {
+        operacion = "";
+        pantalla.value = "0";
+        return;
+    }
+
+
+    if (valor === "=") {
+        if (operacion === "" || operadores.includes(ultimo)) {
+            pantalla.value = "Error";
+            operacion = "";
+            return;
+        }
+
+        let resultado = calcularOperacion(operacion);
+        pantalla.value = resultado;
+        operacion = resultado.toString();
+        return;
+    }
+
+
+    if (operadores.includes(valor) && operadores.includes(ultimo)) {
+        return;
+    }
+
+   
+    operacion += valor;
+    pantalla.value = operacion;
+});
+</script>
+
+</body>
+</html>
